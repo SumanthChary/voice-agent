@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pando – voice agent panda screen</title>
+<meta name="claude:search" content="Black and white cute mascot voice agent screen for mobile: animated dog mascot reacts to connecting, listening and talking, with a one-tap talk button and a booking confirmation demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one full-height column — status bar / hero (mascot + rings) / name + status chip / caption-or-booking slot / talk button.
+   ≥600px wide the column is shown inside a 390px phone frame; on a phone it fills the screen. */
+:root{
+  --ink:#0a0a0a;          /* black */
+  --paper:#f5f3ef;        /* warm white */
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ease:cubic-bezier(.3,1.4,.5,1);
+}
+body[data-theme="dark"] {--bg:var(--ink);--fg:var(--paper);--mute:#8f8c87;--line:#2b2b2b;--card:#151515;--outer:#000;--frame:#232323}
+body[data-theme="light"]{--bg:var(--paper);--fg:var(--ink);--mute:#5d5a55;--line:#d8d4cc;--card:#fff;--outer:#e4e1da;--frame:#0a0a0a}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--body);background:var(--outer);color:var(--fg);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(color-mix(in srgb,var(--fg) 14%,transparent) 1px,transparent 1.2px);background-size:22px 22px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.wrap{min-height:100dvh;display:grid;place-items:center}
+.phone{position:relative;width:100%;min-height:100dvh;background:var(--bg);color:var(--fg);overflow:hidden;transition:background .5s,color .5s}
+.notch{display:none}
+@media (min-width:600px){
+  .wrap{padding:24px}
+  .phone{width:390px;height:min(844px,calc(100dvh - 48px));min-height:620px;border-radius:56px;border:10px solid var(--frame);
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--fg) 18%,transparent),0 40px 90px -20px rgba(0,0,0,.6)}
+  .notch{display:block;position:absolute;z-index:5;top:10px;left:50%;width:104px;height:28px;margin-left:-52px;border-radius:20px;background:var(--frame)}
+}
+
+.screen{height:100%;min-height:inherit;display:grid;grid-template-rows:auto 1fr auto auto auto;
+  padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 20px)}
+@media (min-width:600px){.screen{padding-top:52px}}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;letter-spacing:.02em}
+.live{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+[data-state="connected"] .live{color:var(--fg)}
+[data-state="connected"] .live i{background:var(--fg);animation:pulse 1.2s infinite}
+.theme{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:transform .4s var(--ease)}
+.theme:active{transform:rotate(180deg) scale(.9)}
+.theme svg{width:18px;height:18px}
+.banner{position:absolute;z-index:6;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);padding:10px 14px;border-radius:14px;
+  background:var(--fg);color:var(--bg);font-size:13px;font-weight:500;text-align:center}
+.banner[hidden]{display:none}
+
+/* hero */
+.hero{position:relative;display:grid;place-items:center;min-height:0}
+.rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.rings i{grid-area:1/1;width:clamp(210px,40dvh,300px);aspect-ratio:1;border-radius:50%;border:1.5px solid var(--fg);opacity:.1;transition:opacity .4s}
+.rings i:nth-child(2){width:clamp(270px,52dvh,380px);opacity:.06}
+.rings i:nth-child(3){width:clamp(330px,64dvh,460px);opacity:.03}
+[data-state="connected"] .rings i{animation:ripple 2.4s ease-out infinite}
+[data-state="connected"] .rings i:nth-child(2){animation-delay:.6s}
+[data-state="connected"] .rings i:nth-child(3){animation-delay:1.2s}
+[data-state="connected"][data-speaker="you"] .rings i{animation-duration:1.4s}
+.sp{position:absolute;font-size:18px;line-height:1;opacity:.5;animation:twinkle 3.2s ease-in-out infinite}
+.s1{left:6%;top:14%}.s2{right:8%;top:24%;animation-delay:.9s;font-size:12px}.s3{left:12%;bottom:18%;animation-delay:1.7s;font-size:12px}.s4{right:10%;bottom:12%;animation-delay:2.3s}
+
+.mascot{position:relative;width:clamp(190px,37dvh,280px);height:auto;overflow:visible;animation:breathe 4.2s ease-in-out infinite;touch-action:manipulation}
+.mascot .fg{fill:var(--fg)} .mascot .bg{fill:var(--bg)}
+.mascot .pw{fill:var(--paper)} .mascot .pb{fill:var(--ink)}
+.mascot .inkS{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mascot .toe{stroke:var(--paper);fill:none;stroke-linecap:round;opacity:.8}
+.look{transition:transform .18s ease-out}
+.ear{transition:fill .5s}
+.earL{transform-origin:62px 74px}.earR{transform-origin:178px 74px}
+[data-state="connected"] .earL{animation:earL .9s ease-in-out infinite}
+[data-state="connected"] .earR{animation:earR .9s ease-in-out infinite .15s}
+[data-state="connected"][data-speaker="you"] .earL{animation:none;rotate:-12deg}
+[data-state="connected"][data-speaker="you"] .earR{animation:none;rotate:12deg}
+.ant{transform-origin:120px 72px;animation:sway 3.4s ease-in-out infinite}
+.dot{transform-box:fill-box;transform-origin:center}
+[data-state="connected"] .dot{animation:pulse .8s infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+.eyes-anim{transform-box:fill-box}
+[data-state="connecting"] .eyes-anim{animation:dart 1.5s ease-in-out infinite}
+[data-state="failed"] .eye{animation:none;transform:scaleY(.62)}
+.brows{opacity:0;transition:opacity .3s}
+[data-state="failed"] .brows{opacity:1}
+.mclosed{transition:opacity .15s}
+.mopen{opacity:0;transform-origin:120px 163px;transform:scaleY(.2);transition:transform .11s linear,opacity .15s}
+[data-state="connected"][data-speaker="dogo"] .mopen{opacity:1;transform:scaleY(var(--m,.6))}
+[data-state="connected"][data-speaker="dogo"] .mclosed{opacity:0}
+[data-state="connected"] .mascot{animation-duration:1.6s}
+
+/* name + status */
+.name{text-align:center;display:grid;justify-items:center;gap:10px;padding:6px 0 4px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);letter-spacing:-.03em;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:500;color:var(--mute);transition:color .3s,border-color .3s}
+[data-state="connected"] .chip{color:var(--fg);border-color:var(--fg)}
+[data-state="failed"] .chip{color:var(--fg);border-style:dashed;border-color:var(--fg)}
+.dots{display:none;gap:3px}.dots i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:dots 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+[data-state="connecting"] .dots{display:inline-flex}
+
+/* caption / booking slot (stacked in one cell so nothing jumps) */
+.slot{display:grid;margin:14px 0 18px;min-height:112px}
+.slot>*{grid-area:1/1;transition:opacity .35s,transform .45s var(--ease)}
+.cap{text-align:center;align-self:center;display:grid;gap:6px;justify-items:center}
+.cap small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);min-height:14px}
+.cap p{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.9dvh,23px);line-height:1.25;letter-spacing:-.01em;max-width:19em;text-wrap:balance}
+.cap p.swap{animation:rise .45s var(--ease)}
+.booked{align-self:center;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:24px;border:1.5px solid var(--fg);background:var(--card);opacity:0;transform:translateY(14px) scale(.96);pointer-events:none}
+.booked .tick{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center}
+.booked .tick svg{width:22px;height:22px}
+.booked strong{display:block;font-family:var(--display);font-size:19px;letter-spacing:-.01em}
+.booked span{font-size:14px;color:var(--mute)}
+.slot[data-show="booked"] .booked{opacity:1;transform:none}
+.slot[data-show="booked"] .cap{opacity:0;transform:translateY(-8px)}
+
+/* action */
+.talk{width:100%;height:68px;border-radius:99px;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;border:2px solid var(--fg);
+  box-shadow:0 6px 0 color-mix(in srgb,var(--fg) 35%,transparent);transition:transform .15s,box-shadow .15s,background .25s,color .25s}
+.talk:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--fg) 35%,transparent)}
+.talk svg{width:24px;height:24px;flex:none}
+[data-state="connecting"] .talk{opacity:.75}
+[data-state="connected"] .talk{background:transparent;color:var(--fg)}
+.fine{margin-top:16px;text-align:center;font-size:12px;color:var(--mute)}
+
+@keyframes breathe{50%{transform:translateY(-5px) scale(1.012)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}
+@keyframes sway{50%{transform:rotate(5deg)}}
+@keyframes earL{50%{rotate:-9deg}}
+@keyframes earR{50%{rotate:9deg}}
+@keyframes dart{0%,100%{transform:translate(-5px,-4px)}35%{transform:translate(5px,-4px)}70%{transform:translate(0,3px)}}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+@keyframes ripple{0%{transform:scale(.82);opacity:.45}100%{transform:scale(1.12);opacity:0}}
+@keyframes twinkle{50%{opacity:.12;transform:scale(.7) rotate(20deg)}}
+@keyframes dots{50%{opacity:.2;transform:translateY(-3px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+  <main class="phone" id="app" data-state="idle" data-speaker="">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="banner" id="igBanner" hidden>Voice needs a full browser. Tap ⋯ then “Open in Chrome / Safari”.</div>
+
+      <header class="bar">
+        <span class="live"><i></i><b id="liveTxt">Online</b></span>
+        <button class="theme" id="themeBtn" aria-label="Switch between black and white">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        </button>
+      </header>
+
+      <section class="hero">
+        <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+        <b class="sp s1" aria-hidden="true">✦</b><b class="sp s2" aria-hidden="true">✦</b><b class="sp s3" aria-hidden="true">✦</b><b class="sp s4" aria-hidden="true">✦</b>
+
+        <svg class="mascot" id="mascot" viewBox="0 0 240 240" role="img" aria-label="Pando, a cute round panda mascot with big eyes">
+          <ellipse cx="120" cy="226" rx="62" ry="7" class="fg" opacity=".14"/>
+          <!-- bamboo sprout (pulses while on a call) -->
+          <g class="ant">
+            <path d="M120 70 C118 56 124 48 122 38" fill="none" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/>
+            <g class="dot"><ellipse class="fg" cx="108" cy="34" rx="13" ry="6.5" transform="rotate(-28 108 34)"/><ellipse class="fg" cx="136" cy="30" rx="13" ry="6.5" transform="rotate(24 136 30)"/></g>
+          </g>
+          <!-- ears -->
+          <g class="earL"><circle class="pb" cx="62" cy="74" r="25" stroke="var(--fg)" stroke-width="4"/></g>
+          <g class="earR"><circle class="pb" cx="178" cy="74" r="25" stroke="var(--fg)" stroke-width="4"/></g>
+          <!-- head -->
+          <ellipse class="pw" cx="120" cy="136" rx="84" ry="74" stroke="var(--fg)" stroke-width="4"/>
+          <!-- eye patches -->
+          <ellipse class="pb" cx="86" cy="130" rx="19" ry="26" transform="rotate(24 86 130)"/>
+          <ellipse class="pb" cx="154" cy="130" rx="19" ry="26" transform="rotate(-24 154 130)"/>
+          <!-- eyes -->
+          <g class="look" id="look">
+            <g class="eyes-anim">
+              <g class="eye"><ellipse class="pw" cx="88" cy="128" rx="8.5" ry="10.5"/><circle class="pb" cx="88" cy="129" r="5.2"/><circle class="pw" cx="86" cy="126.5" r="1.9"/></g>
+              <g class="eye"><ellipse class="pw" cx="152" cy="128" rx="8.5" ry="10.5"/><circle class="pb" cx="152" cy="129" r="5.2"/><circle class="pw" cx="150" cy="126.5" r="1.9"/></g>
+            </g>
+          </g>
+          <g class="brows"><path class="inkS" stroke-width="4" d="M66 96 L96 104"/><path class="inkS" stroke-width="4" d="M174 96 L144 104"/></g>
+          <ellipse cx="62" cy="168" rx="11" ry="7" fill="var(--mute)" opacity=".35"/>
+          <ellipse cx="178" cy="168" rx="11" ry="7" fill="var(--mute)" opacity=".35"/>
+          <path class="pb" d="M108 146 Q120 138 132 146 Q128 158 120 158 Q112 158 108 146Z"/>
+          <g class="mclosed"><path class="inkS" stroke-width="3.6" d="M120 158 V163 M120 163 Q111 172 103 165 M120 163 Q129 172 137 165"/></g>
+          <g class="mopen"><ellipse class="pb" cx="120" cy="173" rx="13" ry="12"/><ellipse cx="120" cy="180" rx="7" ry="4.5" fill="var(--mute)"/></g>
+          <!-- paws -->
+          <ellipse class="pb" cx="88" cy="205" rx="19" ry="12.5" stroke="var(--fg)" stroke-width="4"/>
+          <ellipse class="pb" cx="152" cy="205" rx="19" ry="12.5" stroke="var(--fg)" stroke-width="4"/>
+          <path class="toe" stroke-width="2.4" d="M82 205 V209 M88 206 V211 M94 205 V209 M146 205 V209 M152 206 V211 M158 205 V209"/>
+        </svg>
+      </section>
+
+      <div class="name">
+        <h1 id="nm">Pando</h1>
+        <p class="chip"><span id="status">Ready when you are</span><span class="dots"><i></i><i></i><i></i></span></p>
+      </div>
+
+      <div class="slot" id="slot">
+        <div class="cap" aria-live="polite"><small id="capWho"></small><p id="capTxt">Tap the button, allow your mic, and say hi.</p></div>
+        <div class="booked">
+          <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <div><strong>Call booked</strong><span>Tomorrow · 3:00 PM IST</span></div>
+        </div>
+      </div>
+
+      <footer>
+        <button class="talk" id="talk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span id="talkTxt">Talk to Pando</span>
+        </button>
+        <p class="fine">AI voice agent · calls may be recorded</p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============ CONFIG — the only part you edit ============ */
+const CONFIG = {
+  NAME: "Pando",
+  /* Paste the widget URL from Dograh: Agent → Settings → Add to Website → Configure Widget
+     (Type: Voice, Mode: Headless) → copy the value of  js.src  from the generated snippet.
+     Leave it empty to run the built-in demo (what you record for the reel). */
+  WIDGET_SRC: "https://app.dograh.com/embed/dograh-widget.js?token=emb_kqb-Ja5atSi7pYg8g7eSBoOq9pTleAgdh5iR8fnPZQ4&environment=production&apiEndpoint=https://api.dograh.com"
+};
+/* =========================================================== */
+
+const $ = s => document.querySelector(s);
+const app = $('#app'), status = $('#status'), talk = $('#talk'), talkTxt = $('#talkTxt');
+const capWho = $('#capWho'), capTxt = $('#capTxt'), slot = $('#slot'), liveTxt = $('#liveTxt');
+const demoForced = new URLSearchParams(location.search).has('demo');
+const realMode = !!CONFIG.WIDGET_SRC && !demoForced;
+document.title = CONFIG.NAME + ' – talk to the voice agent';
+$('#nm').textContent = CONFIG.NAME;
+talkTxt.textContent = 'Talk to ' + CONFIG.NAME;
+
+const LABEL = {idle:'Ready when you are', connecting:'Connecting', connected:'Listening…', failed:'Couldn’t connect. Tap to retry'};
+let timer = null, t0 = 0, anim = null, timeouts = [];
+
+function setState(s, label){
+  app.dataset.state = s;
+  status.textContent = label || LABEL[s];
+  talkTxt.textContent = s === 'connected' ? 'End call' : s === 'connecting' ? 'Connecting…' : 'Talk to ' + CONFIG.NAME;
+  if (s === 'connected') startTimer(); else stopTimer();
+  if (s !== 'connected') { app.dataset.speaker = ''; clearInterval(anim); }
+  if (s === 'idle' || s === 'failed') slot.dataset.show = '';
+}
+function caption(who, text){
+  capWho.textContent = who;
+  capTxt.textContent = text;
+  capTxt.classList.remove('swap'); void capTxt.offsetWidth; capTxt.classList.add('swap');
+}
+function startTimer(){
+  t0 = Date.now(); stopTimer();
+  const tick = () => { const s = Math.floor((Date.now()-t0)/1000); liveTxt.textContent = 'On call · ' + String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+  tick(); timer = setInterval(tick, 500);
+}
+function stopTimer(){ clearInterval(timer); liveTxt.textContent = 'Online'; }
+
+/* mouth + speaker movement (decorative: the widget does not expose audio levels) */
+function setSpeaker(who){
+  app.dataset.speaker = who;
+  clearInterval(anim);
+  if (who === 'dogo') anim = setInterval(() => app.style.setProperty('--m', (.25 + Math.random()*.75).toFixed(2)), 120);
+}
+function randomChatter(){
+  let who = 'dogo'; setSpeaker(who);
+  const flip = () => { if (app.dataset.state !== 'connected') return; who = who === 'dogo' ? 'you' : 'dogo'; setSpeaker(who); timeouts.push(setTimeout(flip, 1800 + Math.random()*2400)); };
+  timeouts.push(setTimeout(flip, 2500));
+}
+
+/* ---- demo (no mic, no network: made for screen recording) ---- */
+const DEMO = [
+  [  700, () => setState('connecting')],
+  [ 2000, () => { setState('connected'); setSpeaker('dogo'); caption('Pando', 'Hi! I’m Pando. How can I help?'); }],
+  [ 4200, () => { setSpeaker('you');  caption('You', 'Book me a call for tomorrow at 3.'); }],
+  [ 6900, () => { setSpeaker('dogo'); caption('Pando', 'Sure! What’s your name and email?'); }],
+  [ 9500, () => { setSpeaker('you');  caption('You', 'Aarav. aarav at example dot com.'); }],
+  [12000, () => { setSpeaker('dogo'); caption('Pando', 'Perfect. Booking that for you now…'); }],
+  [14500, () => { setSpeaker('dogo'); caption('Pando', 'Done! You’re booked for tomorrow at 3 PM.'); slot.dataset.show = 'booked'; }],
+  [18500, () => { setState('idle'); caption('', 'Tap the button, allow your mic, and say hi.'); }]
+];
+function stopDemo(){ timeouts.forEach(clearTimeout); timeouts = []; }
+function runDemo(){ stopDemo(); DEMO.forEach(([t, fn]) => timeouts.push(setTimeout(fn, t))); }
+
+/* ---- real Dograh widget (headless API) ---- */
+function loadWidget(){
+  const s = document.createElement('script');
+  s.id = 'dograh-widget'; s.async = true; s.src = CONFIG.WIDGET_SRC;
+  s.setAttribute('data-dograh-context', JSON.stringify({ page_url: location.href, today: new Date().toISOString().slice(0,10) }));
+  document.head.appendChild(s);
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (window.DograhWidget) { clearInterval(wait); bind(window.DograhWidget); }
+    else if (++tries > 50) clearInterval(wait);
+  }, 200);
+}
+function bind(W){
+  W.onStatusChange(st => {
+    if (st === 'connecting') setState('connecting');
+    else if (st === 'connected') { setState('connected'); caption('', 'Say something. I’m listening.'); randomChatter(); }
+    else if (st === 'failed') setState('failed');
+    else setState('idle');
+  });
+  W.onError(() => setState('failed', 'Mic blocked or no connection. Tap to retry'));
+  W.onCallEnd(() => { stopDemo(); if (app.dataset.state !== 'failed') setState('idle'); });
+}
+
+talk.addEventListener('click', () => {
+  const st = app.dataset.state;
+  if (realMode) {
+    const W = window.DograhWidget;
+    if (!W) return setState('failed', 'Voice widget didn’t load. Tap to retry');
+    if (st === 'connected' || st === 'connecting') W.end(); else W.start();   // start() must run inside this click
+  } else {
+    if (st === 'connected' || st === 'connecting') { stopDemo(); setState('idle'); caption('', 'Tap the button, allow your mic, and say hi.'); }
+    else runDemo();
+  }
+});
+
+/* theme toggle (black ⇄ white) */
+$('#themeBtn').addEventListener('click', () => {
+  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+/* eyes follow the finger / cursor */
+const look = $('#look'), mascot = $('#mascot');
+let raf = 0;
+addEventListener('pointermove', e => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const r = mascot.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width/2)) / innerWidth, dy = (e.clientY - (r.top + r.height/2)) / innerHeight;
+    const c = (v, m) => Math.max(-m, Math.min(m, v));
+    look.style.transform = `translate(${c(dx*22, 6)}px, ${c(dy*20, 5)}px)`;
+  });
+});
+mascot.addEventListener('click', () => { mascot.animate([{transform:'scale(1)'},{transform:'scale(1.08,.92)'},{transform:'scale(.96,1.05)'},{transform:'scale(1)'}], {duration:420, easing:'ease-out'}); });
+
+/* Instagram / Facebook in-app browsers often block the microphone */
+if (/Instagram|FBAN|FBAV/i.test(navigator.userAgent)) $('#igBanner').hidden = false;
+
+if (realMode) loadWidget();
+</script>
+</body>
+</html>
