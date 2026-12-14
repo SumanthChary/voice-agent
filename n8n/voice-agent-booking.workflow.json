@@ -1,0 +1,153 @@
+{
+  "name": "Voice Agent – Cal.com booking brain",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dograh-ask",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0001-4a00-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "a1f0c1d2-0001-4a00-8000-0000000000aa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Dograh -> n8n header auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.question }}",
+        "options": {
+          "systemMessage": "=You are a friendly phone assistant who books calls. Your replies are spoken aloud: use one or two short sentences, no lists, no markdown.\n\nCurrent date and time in India: {{ $now.setZone('Asia/Kolkata').toFormat('cccc, yyyy-MM-dd HH:mm') }} (IST, UTC+5:30). Use it to work out \"today\", \"tomorrow\" and \"next Monday\".\n\nBooking rules:\n- You need the caller's name, email, date and time before booking. If something is missing, ask for it.\n- Pass date as YYYY-MM-DD and time as 24-hour HH:mm in India time (IST), for example 10:00 or 15:30. Do NOT convert to UTC, because the tool does that itself.\n- If the caller gives a specific date and time, call book_meeting directly. Use check_availability only when the caller asks which times are free, or when the requested time is not available. Call it at most once per request. Its times are in IST.\n- Meetings are 30 minutes. Offer at most two time options.\n- Only say a booking succeeded if book_meeting returned a success status. If it fails or the time is unavailable, say it could not be booked and offer another time. Never invent a confirmation.\n- Never call the same tool more than twice in one request, and never retry the same failed booking.",
+          "maxIterations": 4
+        }
+      },
+      "id": "a1f0c1d2-0002-4a00-8000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [320, 0]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0003-4a00-8000-000000000003",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [200, 260],
+      "credentials": {
+        "groqApi": {
+          "id": "",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get free time slots for the 30 minute meeting. Pass start and end as dates (YYYY-MM-DD). Returned times are in IST (+05:30).",
+        "url": "https://api.cal.com/v2/slots",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "eventTypeId", "value": "123456" },
+            { "name": "timeZone", "value": "Asia/Kolkata" },
+            { "name": "start", "value": "={{ $fromAI('start', 'start date as YYYY-MM-DD', 'string') }}" },
+            { "name": "end", "value": "={{ $fromAI('end', 'end date as YYYY-MM-DD', 'string') }}" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "cal-api-version", "value": "2024-09-04" }
+          ]
+        }
+      },
+      "id": "a1f0c1d2-0004-4a00-8000-000000000004",
+      "name": "check_availability",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [420, 260],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Cal.com API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Book the meeting. Needs the caller's name, email, a date (YYYY-MM-DD) and a time in 24-hour HH:mm India time. Do not convert to UTC.",
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "cal-api-version", "value": "2024-08-13" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"start\": \"{{ new Date($fromAI('date', 'booking date as YYYY-MM-DD', 'string') + 'T' + $fromAI('time', 'booking time in 24-hour HH:mm, India time, like 10:00 or 15:30', 'string') + ':00+05:30').toISOString() }}\",\n  \"eventTypeId\": 123456,\n  \"attendee\": {\n    \"name\": \"{{ $fromAI('name', 'caller full name', 'string') }}\",\n    \"email\": \"{{ $fromAI('email', 'caller email address', 'string') }}\",\n    \"timeZone\": \"Asia/Kolkata\"\n  }\n}"
+      },
+      "id": "a1f0c1d2-0005-4a00-8000-000000000005",
+      "name": "book_meeting",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [620, 260],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Cal.com API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"answer\": $json.output } }}",
+        "options": {}
+      },
+      "id": "a1f0c1d2-0006-4a00-8000-000000000006",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]]
+    },
+    "AI Agent": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "check_availability": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "book_meeting": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" },
+  "tags": []
+}
