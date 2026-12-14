@@ -17,7 +17,7 @@ Two nodes and one pathway is enough:
 
 | Node | Prompt / text |
 |---|---|
-| Start Call | Greeting, e.g. `Hi! I'm Pando. How can I help you today?` |
+| Start Call | Greeting, e.g. `Hi! I'm Aria. How can I help you today?` |
 | Main agent | See [`agent-prompts.md`](./agent-prompts.md) |
 
 **Pathway gotcha:** the line between the nodes needs a non-empty **Label** and **Condition**. Empty ones show a red "No condition" pill and validation errors ("String should have at least 1 character"), and testing is blocked. Example: label `Go to main agent`, condition `After the greeting, when the caller says what they need.`

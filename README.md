@@ -1,25 +1,38 @@
 <div align="center">
 
-# 🐼 Pando — a talking voice agent that books meetings
+<img src="assets/demo.gif" width="250" alt="Aria, an AI voice agent, taking a booking by voice: the audio ring reacts, her mouth moves, and a Call booked card appears">
 
-**A black-and-white panda mascot you can talk to on a website. It listens, understands, and books a real calendar slot — by voice.**
+# Aria — an AI voice agent that books meetings by voice
 
-Built with [Dograh](https://github.com/dograh-hq/dograh) (voice) · [n8n](https://n8n.io) (logic) · [Groq](https://groq.com) (LLM) · [Cal.com](https://cal.com) (calendar)
+**Tap. Talk. Booked.** An open-source voice agent with a face: a conversational AI assistant that listens, thinks and books real Cal.com meetings, running in any mobile browser. No app, no phone number.
 
-<img src="assets/preview-idle.png" width="230" alt="Pando the panda, idle screen"> <img src="assets/preview-call.png" width="230" alt="Pando talking during a call"> <img src="assets/preview-booked.png" width="230" alt="Call booked confirmation card">
+![Voice AI](https://img.shields.io/badge/voice-AI%20agent-0a0a0a?style=flat-square) ![Dograh](https://img.shields.io/badge/voice-Dograh-0a0a0a?style=flat-square) ![n8n](https://img.shields.io/badge/logic-n8n-0a0a0a?style=flat-square) ![Groq](https://img.shields.io/badge/LLM-Groq-0a0a0a?style=flat-square) ![Cal.com](https://img.shields.io/badge/calendar-Cal.com-0a0a0a?style=flat-square) ![No build step](https://img.shields.io/badge/frontend-single%20HTML%20file-0a0a0a?style=flat-square)
+
+<img src="assets/preview-idle.png" width="210" alt="Aria idle screen"> <img src="assets/preview-call.png" width="210" alt="Aria speaking, with the live audio ring"> <img src="assets/preview-booked.png" width="210" alt="Call booked confirmation">
+
+[Live demo](https://panda-voice-agent.vercel.app) · [How it works](#architecture) · [Setup](#setup-start-to-finish) · [Troubleshooting](#troubleshooting-things-that-actually-went-wrong) · [Launch kit](docs/launch-kit.md)
 
 </div>
 
 ---
 
+## Why this exists
+
+Most "voice agent" demos are a phone number and a wall of config. This one is a face and a button. It shows the whole loop of a modern AI voice assistant in one small repo:
+
+- **Real voice, in the browser** (WebRTC through Dograh), with the mic permission flow handled.
+- **Real actions**, not a canned script: the agent calls an n8n workflow that checks Cal.com availability and creates a booking.
+- **A character people want to talk to**: an illustrated, animated assistant with a live audio ring, lip movement, blinking, and head and eye tracking.
+- **Honest plumbing**: every error we hit while building it is documented in the [troubleshooting table](#troubleshooting-things-that-actually-went-wrong).
+
 ## What it does
 
-1. A visitor opens the page and taps **Talk to Pando**.
+1. A visitor opens the page and taps **Talk to Aria**.
 2. Dograh opens a live voice call in the browser (WebRTC).
-3. The visitor says *"Book me a call tomorrow at 3."* Pando asks for a name and email.
+3. The visitor says *"Book me a call tomorrow at 3."* Aria asks for a name and email.
 4. Dograh's voice agent calls an HTTP tool, `ask_assistant`, which hits an **n8n** webhook.
 5. An n8n **AI Agent** (Groq) checks Cal.com availability and creates the booking.
-6. Pando reads the result back: *"Done! You're booked for tomorrow at 3 PM."*
+6. Aria reads the result back: *"Done! You're booked for tomorrow at 3 PM."*
 
 No phone number is needed. It runs in the browser.
 
@@ -27,7 +40,7 @@ No phone number is needed. It runs in the browser.
 
 ```mermaid
 flowchart LR
-    V([Visitor on phone / laptop]) -- "voice (WebRTC)" --> W[Pando page<br/>index.html]
+    V([Visitor on phone / laptop]) -- "voice (WebRTC)" --> W[Aria page<br/>index.html]
     W -- "DograhWidget.start()" --> D[Dograh voice agent<br/>STT + LLM + TTS]
     D -- "HTTP tool: ask_assistant<br/>POST + X-Api-Key" --> T{{Public tunnel}}
     T --> N[n8n webhook<br/>/webhook/dograh-ask]
@@ -41,7 +54,7 @@ flowchart LR
 
 | Layer | Tool | Job |
 |---|---|---|
-| Face | `index.html` | Animated panda UI, talk button, drives the Dograh widget |
+| Face | `index.html` | Animated Aria UI, talk button, drives the Dograh widget |
 | Voice | Dograh | Speech-to-text, conversation LLM, text-to-speech, the call |
 | Brain | n8n + Groq | Decides what to do, calls Cal.com |
 | Calendar | Cal.com | Real availability and bookings |
@@ -51,8 +64,10 @@ flowchart LR
 
 ```
 .
-├── index.html                    # the panda page (single file, no build step)
-├── assets/                       # screenshots used in this README
+├── index.html                    # the Aria page (single file, no build step)
+├── assets/                       # demo.gif / demo.mp4, screenshots, social-preview.png
+├── docs/
+│   └── launch-kit.md             # share it: X post copy, video, topics, social preview
 ├── n8n/
 │   ├── voice-agent-booking.workflow.json   # importable n8n workflow
 │   ├── ai-agent-system-message.md          # the agent's prompt
@@ -67,20 +82,26 @@ flowchart LR
 
 ## The page (`index.html`)
 
-One self-contained file: HTML, CSS, JS, no framework, no build.
+One self-contained file: HTML, CSS, JS. No framework, no build, no dependencies besides two Google Fonts.
 
-- **States:** idle (breathing, blinking, eyes follow your finger), connecting (eyes dart, animated dots), on call (rings pulse, ears wiggle, mouth moves, call timer), failed (sad brows, "tap to retry").
-- **Black ⇄ white** theme button, handy for two different reel takes.
-- **Demo mode:** if `WIDGET_SRC` is empty (or you add `?demo` to the URL) the page plays an ~18 s scripted call that ends in a "Call booked" card. No microphone or network needed, ideal for screen recording.
-- **Real mode:** with a widget URL set, the button calls `window.DograhWidget.start()` inside the click handler (required for mic permission) and maps `onStatusChange` / `onError` to the panda's states.
+- **Aria** is hand-drawn SVG, black and white, with a headset and a bob. Layers move independently: back hair, front locks, head, eyes, brows, mouth, shoulders.
+- **States:** idle (breathing, random natural blinking, head and eyes follow your finger), connecting (eyes search, a sweep runs around the ring), on call (live audio ring, lip movement, head nod while she talks, a tilt while you talk, call timer), failed (sad brows, frown, "tap to retry").
+- **Live audio ring:** 72 bars drawn around her at 60 fps. It is mirrored like a spectrum and changes with who is speaking.
+- **Captions** appear word by word.
+- **Black ⇄ white** theme button, handy for two different takes of the same reel.
+- **Demo mode:** if `WIDGET_SRC` is empty (or you add `?demo` to the URL) the page plays an ~18 s scripted call that ends in a "Call booked" card. No mic or network needed, ideal for screen recording.
+- **Real mode:** with a widget URL set, the button calls `window.DograhWidget.start()` inside the click handler (required for mic permission) and maps `onStatusChange` / `onError` to her states.
 - **Instagram/Facebook in-app browser:** shows an "Open in Chrome / Safari" banner, because those browsers often block the microphone.
-- Respects `prefers-reduced-motion`, safe-area insets on phones.
+- Respects `prefers-reduced-motion`; uses safe-area insets on phones; has Open Graph / Twitter card tags for link previews.
 
-> The mouth and ring movement is decorative. Dograh's headless API does not expose audio levels, so the animation is not tied to the actual voice.
+> The ring and mouth movement are decorative. Dograh's headless API does not expose audio levels, so the animation is not tied to the actual voice.
 
-### Preview
+### Make it yours
 
-<p align="center"><img src="assets/preview-light.png" width="260" alt="Light theme with booking confirmation"></p>
+- Rename her: `CONFIG.NAME` in `index.html` (also update the greeting in Dograh).
+- Colours live in the `:root` and `body[data-theme]` tokens at the top of the CSS.
+- Her look is the `<svg id="aria">` block. Paths are grouped and commented, so hair, eyes and mouth can be edited separately.
+- Demo script: the `DEMO` array in the script (timings, lines, booking card text).
 
 ## Setup, start to finish
 

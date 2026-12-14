@@ -3,18 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pando – voice agent panda screen</title>
-<meta name="claude:search" content="Black and white cute mascot voice agent screen for mobile: animated dog mascot reacts to connecting, listening and talking, with a one-tap talk button and a booking confirmation demo.">
+<title>Aria – AI voice agent you can talk to</title>
+<meta name="claude:search" content="Aria, an AI voice agent shown as an animated black and white illustrated assistant with a headset: reacts to listening and speaking with a live audio ring, lip sync, blinking, and books a meeting by voice.">
+<meta name="description" content="Talk to Aria, an AI voice agent that books meetings by voice. Built with Dograh, n8n, Groq and Cal.com.">
+<meta property="og:title" content="Aria – AI voice agent you can talk to">
+<meta property="og:description" content="Tap, talk, booked. An AI voice agent built with Dograh, n8n, Groq and Cal.com.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/SumanthChary/voice-agent/main/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-/* Layout: one full-height column — status bar / hero (mascot + rings) / name + status chip / caption-or-booking slot / talk button.
+/* Layout: one full-height column — status bar / hero (Aria + live audio ring) / name + status chip / caption-or-booking slot / talk button.
    ≥600px wide the column is shown inside a 390px phone frame; on a phone it fills the screen. */
 :root{
   --ink:#0a0a0a;          /* black */
   --paper:#f5f3ef;        /* warm white */
   --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --serif:'Instrument Serif','Times New Roman',serif;
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --ease:cubic-bezier(.3,1.4,.5,1);
 }
@@ -29,6 +37,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 
 .wrap{min-height:100dvh;display:grid;place-items:center}
 .phone{position:relative;width:100%;min-height:100dvh;background:var(--bg);color:var(--fg);overflow:hidden;transition:background .5s,color .5s}
+.phone::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .notch{display:none}
 @media (min-width:600px){
   .wrap{padding:24px}
@@ -42,7 +52,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 @media (min-width:600px){.screen{padding-top:52px}}
 
 /* top bar */
-.bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;letter-spacing:.02em}
+.bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;letter-spacing:.02em;position:relative;z-index:2}
 .live{display:flex;align-items:center;gap:8px;color:var(--mute)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 [data-state="connected"] .live{color:var(--fg)}
@@ -55,62 +65,71 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .banner[hidden]{display:none}
 
 /* hero */
-.hero{position:relative;display:grid;place-items:center;min-height:0}
-.rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.rings i{grid-area:1/1;width:clamp(210px,40dvh,300px);aspect-ratio:1;border-radius:50%;border:1.5px solid var(--fg);opacity:.1;transition:opacity .4s}
-.rings i:nth-child(2){width:clamp(270px,52dvh,380px);opacity:.06}
-.rings i:nth-child(3){width:clamp(330px,64dvh,460px);opacity:.03}
-[data-state="connected"] .rings i{animation:ripple 2.4s ease-out infinite}
-[data-state="connected"] .rings i:nth-child(2){animation-delay:.6s}
-[data-state="connected"] .rings i:nth-child(3){animation-delay:1.2s}
-[data-state="connected"][data-speaker="you"] .rings i{animation-duration:1.4s}
-.sp{position:absolute;font-size:18px;line-height:1;opacity:.5;animation:twinkle 3.2s ease-in-out infinite}
-.s1{left:6%;top:14%}.s2{right:8%;top:24%;animation-delay:.9s;font-size:12px}.s3{left:12%;bottom:18%;animation-delay:1.7s;font-size:12px}.s4{right:10%;bottom:12%;animation-delay:2.3s}
+.hero{position:relative;display:grid;place-items:end center;min-height:0;margin:-6px -24px 0}
+.aria{display:block;height:100%;max-height:clamp(280px,52dvh,470px);width:auto;aspect-ratio:420/440;overflow:visible;
+  -webkit-mask-image:linear-gradient(#000 82%,transparent 99%);mask-image:linear-gradient(#000 82%,transparent 99%)}
+.hF{fill:var(--ink);stroke:var(--fg);stroke-width:3;stroke-linejoin:round}
+.skin{fill:var(--paper);stroke:var(--fg);stroke-width:3;stroke-linejoin:round}
+.cloth{fill:#161616;stroke:var(--fg);stroke-width:3;stroke-linejoin:round}
+.pl{fill:var(--paper)} .pk{fill:var(--ink)}
+.strand{fill:none;stroke:#77746e;stroke-width:2.2;stroke-linecap:round;opacity:.75}
+.ik{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.soft{fill:none;stroke:#8f8c87;stroke-linecap:round}
+#ring rect{fill:var(--fg)}
 
-.mascot{position:relative;width:clamp(190px,37dvh,280px);height:auto;overflow:visible;animation:breathe 4.2s ease-in-out infinite;touch-action:manipulation}
-.mascot .fg{fill:var(--fg)} .mascot .bg{fill:var(--bg)}
-.mascot .pw{fill:var(--paper)} .mascot .pb{fill:var(--ink)}
-.mascot .inkS{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
-.mascot .toe{stroke:var(--paper);fill:none;stroke-linecap:round;opacity:.8}
-.look{transition:transform .18s ease-out}
-.ear{transition:fill .5s}
-.earL{transform-origin:62px 74px}.earR{transform-origin:178px 74px}
-[data-state="connected"] .earL{animation:earL .9s ease-in-out infinite}
-[data-state="connected"] .earR{animation:earR .9s ease-in-out infinite .15s}
-[data-state="connected"][data-speaker="you"] .earL{animation:none;rotate:-12deg}
-[data-state="connected"][data-speaker="you"] .earR{animation:none;rotate:12deg}
-.ant{transform-origin:120px 72px;animation:sway 3.4s ease-in-out infinite}
-.dot{transform-box:fill-box;transform-origin:center}
-[data-state="connected"] .dot{animation:pulse .8s infinite}
-.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+/* idle life */
+.body{transform-origin:150px 330px;animation:breathe 4.6s ease-in-out infinite}
+.headFollow{transform-origin:150px 240px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.headTilt{transform-origin:150px 240px;transition:rotate .6s cubic-bezier(.3,1.2,.4,1),translate .6s}
+.headSway{transform-origin:150px 240px;animation:sway 6s ease-in-out infinite}
+.hairBack{transform-origin:150px 40px;animation:hairA 6.5s ease-in-out infinite}
+.lockL{transform-origin:100px 120px;animation:lockL 5.4s ease-in-out infinite}
+.lockR{transform-origin:200px 120px;animation:lockR 5.4s ease-in-out infinite .6s}
+[data-state="connected"][data-speaker="you"] .headTilt{rotate:-3.5deg;translate:-2px 0}
+[data-state="connected"][data-speaker="aria"] .headTilt{animation:nod 1.1s ease-in-out infinite}
+[data-state="failed"] .headTilt{rotate:3deg;translate:0 4px}
+
+.look{transition:transform .22s ease-out}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.blink .eye{transform:scaleY(.06)}
 .eyes-anim{transform-box:fill-box}
-[data-state="connecting"] .eyes-anim{animation:dart 1.5s ease-in-out infinite}
-[data-state="failed"] .eye{animation:none;transform:scaleY(.62)}
-.brows{opacity:0;transition:opacity .3s}
-[data-state="failed"] .brows{opacity:1}
-.mclosed{transition:opacity .15s}
-.mopen{opacity:0;transform-origin:120px 163px;transform:scaleY(.2);transition:transform .11s linear,opacity .15s}
-[data-state="connected"][data-speaker="dogo"] .mopen{opacity:1;transform:scaleY(var(--m,.6))}
-[data-state="connected"][data-speaker="dogo"] .mclosed{opacity:0}
-[data-state="connected"] .mascot{animation-duration:1.6s}
+[data-state="connecting"] .eyes-anim{animation:dart 1.6s ease-in-out infinite}
+[data-state="connected"][data-speaker="you"] .eye{transform:scaleY(1.08)}
+.brow{transform-box:fill-box;transition:transform .3s,translate .3s}
+#bL{transform-origin:right center}#bR{transform-origin:left center}
+[data-state="failed"] #bL{rotate:-12deg;translate:0 -1px}
+[data-state="failed"] #bR{rotate:12deg;translate:0 -1px}
+[data-state="connected"][data-speaker="you"] .brow{translate:0 -3px}
+.mclosed,.mfrown,.mopen{transition:opacity .12s}
+.mfrown{opacity:0}
+[data-state="failed"] .mclosed{opacity:0}
+[data-state="failed"] .mfrown{opacity:1}
+.mopen{opacity:0;transform-origin:150px 176px;transform:scaleY(.2)}
+[data-state="connected"][data-speaker="aria"] .mopen{opacity:1;transform:scaleY(var(--m,.5))}
+[data-state="connected"][data-speaker="aria"] .mclosed{opacity:0}
+.led{animation:none}
+[data-state="connected"] .led{animation:pulse .9s infinite;transform-box:fill-box;transform-origin:center}
+.cheek{transition:opacity .4s}
+[data-state="connected"] .cheek{opacity:.4}
 
 /* name + status */
-.name{text-align:center;display:grid;justify-items:center;gap:10px;padding:6px 0 4px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);letter-spacing:-.03em;line-height:1}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:500;color:var(--mute);transition:color .3s,border-color .3s}
+.name{text-align:center;display:grid;justify-items:center;gap:8px;padding:2px 0 2px;position:relative;z-index:2}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(50px,7.4dvh,68px);letter-spacing:-.02em;line-height:.9}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:500;color:var(--mute);transition:color .3s,border-color .3s;margin-top:4px}
 [data-state="connected"] .chip{color:var(--fg);border-color:var(--fg)}
 [data-state="failed"] .chip{color:var(--fg);border-style:dashed;border-color:var(--fg)}
 .dots{display:none;gap:3px}.dots i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:dots 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 [data-state="connecting"] .dots{display:inline-flex}
 
-/* caption / booking slot (stacked in one cell so nothing jumps) */
-.slot{display:grid;margin:14px 0 18px;min-height:112px}
+/* caption / booking slot */
+.slot{display:grid;margin:12px 0 16px;min-height:100px;position:relative;z-index:2}
 .slot>*{grid-area:1/1;transition:opacity .35s,transform .45s var(--ease)}
 .cap{text-align:center;align-self:center;display:grid;gap:6px;justify-items:center}
 .cap small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);min-height:14px}
-.cap p{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.9dvh,23px);line-height:1.25;letter-spacing:-.01em;max-width:19em;text-wrap:balance}
-.cap p.swap{animation:rise .45s var(--ease)}
+.cap p{font-family:var(--display);font-weight:600;font-size:clamp(18px,2.8dvh,22px);line-height:1.25;letter-spacing:-.01em;max-width:19em;text-wrap:balance}
+.cap p .w{display:inline-block;opacity:0;transform:translateY(8px);animation:word .45s var(--ease) forwards}
 .booked{align-self:center;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:24px;border:1.5px solid var(--fg);background:var(--card);opacity:0;transform:translateY(14px) scale(.96);pointer-events:none}
 .booked .tick{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center}
 .booked .tick svg{width:22px;height:22px}
@@ -120,6 +139,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);
 .slot[data-show="booked"] .cap{opacity:0;transform:translateY(-8px)}
 
 /* action */
+footer{position:relative;z-index:2}
 .talk{width:100%;height:68px;border-radius:99px;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:12px;
   font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;border:2px solid var(--fg);
   box-shadow:0 6px 0 color-mix(in srgb,var(--fg) 35%,transparent);transition:transform .15s,box-shadow .15s,background .25s,color .25s}
@@ -127,21 +147,21 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);
 .talk svg{width:24px;height:24px;flex:none}
 [data-state="connecting"] .talk{opacity:.75}
 [data-state="connected"] .talk{background:transparent;color:var(--fg)}
-.fine{margin-top:16px;text-align:center;font-size:12px;color:var(--mute)}
+.fine{margin-top:14px;text-align:center;font-size:12px;color:var(--mute)}
 
-@keyframes breathe{50%{transform:translateY(-5px) scale(1.012)}}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}
-@keyframes sway{50%{transform:rotate(5deg)}}
-@keyframes earL{50%{rotate:-9deg}}
-@keyframes earR{50%{rotate:9deg}}
-@keyframes dart{0%,100%{transform:translate(-5px,-4px)}35%{transform:translate(5px,-4px)}70%{transform:translate(0,3px)}}
+@keyframes breathe{50%{transform:translateY(-3px) scale(1.006)}}
+@keyframes sway{0%,100%{transform:rotate(-.9deg) translateX(-1px)}50%{transform:rotate(1.1deg) translateX(1px)}}
+@keyframes nod{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 2px;rotate:.8deg}65%{translate:0 -1px;rotate:-.6deg}}
+@keyframes hairA{50%{transform:rotate(-.9deg) skewX(.6deg)}}
+@keyframes lockL{50%{transform:rotate(1.6deg) translateY(1px)}}
+@keyframes lockR{50%{transform:rotate(-1.6deg) translateY(1px)}}
+@keyframes dart{0%,100%{transform:translate(-4px,-3px)}35%{transform:translate(4px,-3px)}70%{transform:translate(0,2px)}}
 @keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
-@keyframes ripple{0%{transform:scale(.82);opacity:.45}100%{transform:scale(1.12);opacity:0}}
-@keyframes twinkle{50%{opacity:.12;transform:scale(.7) rotate(20deg)}}
 @keyframes dots{50%{opacity:.2;transform:translateY(-3px)}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes word{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .cap p .w{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -160,46 +180,77 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);
       </header>
 
       <section class="hero">
-        <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-        <b class="sp s1" aria-hidden="true">✦</b><b class="sp s2" aria-hidden="true">✦</b><b class="sp s3" aria-hidden="true">✦</b><b class="sp s4" aria-hidden="true">✦</b>
+        <svg class="aria" id="aria" viewBox="-60 -50 420 440" role="img" aria-label="Aria, an AI voice assistant drawn as a stylised woman with a bob haircut wearing a headset">
+          <defs>
+            <radialGradient id="glow"><stop offset="0" style="stop-color:var(--fg)" stop-opacity=".17"/><stop offset="1" style="stop-color:var(--fg)" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="150" cy="130" r="190" fill="url(#glow)"/>
+          <g id="ring" opacity=".85"></g>
 
-        <svg class="mascot" id="mascot" viewBox="0 0 240 240" role="img" aria-label="Pando, a cute round panda mascot with big eyes">
-          <ellipse cx="120" cy="226" rx="62" ry="7" class="fg" opacity=".14"/>
-          <!-- bamboo sprout (pulses while on a call) -->
-          <g class="ant">
-            <path d="M120 70 C118 56 124 48 122 38" fill="none" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/>
-            <g class="dot"><ellipse class="fg" cx="108" cy="34" rx="13" ry="6.5" transform="rotate(-28 108 34)"/><ellipse class="fg" cx="136" cy="30" rx="13" ry="6.5" transform="rotate(24 136 30)"/></g>
+          <!-- back hair -->
+          <g class="hairBack">
+            <path class="hF" d="M150 26 C74 26 46 90 52 152 C56 206 40 244 48 296 C80 312 114 304 130 288 L170 288 C186 304 220 312 252 296 C260 244 244 206 248 152 C254 90 226 26 150 26Z"/>
+            <path class="strand" d="M72 110 C62 170 66 226 58 280"/><path class="strand" d="M228 110 C238 170 234 226 242 280"/>
           </g>
-          <!-- ears -->
-          <g class="earL"><circle class="pb" cx="62" cy="74" r="25" stroke="var(--fg)" stroke-width="4"/></g>
-          <g class="earR"><circle class="pb" cx="178" cy="74" r="25" stroke="var(--fg)" stroke-width="4"/></g>
+
+          <!-- body -->
+          <g class="body">
+            <path class="cloth" d="M36 400 C40 322 92 280 130 250 Q150 266 170 250 C208 280 260 322 264 400Z"/>
+            <path class="strand" d="M126 256 L150 310 L174 256" style="stroke:#6a6761;opacity:1"/>
+            <circle cx="150" cy="328" r="10" class="pl"/>
+            <path class="ik" stroke-width="2.4" d="M144 328 V328.01 M147.5 324 V332 M151.5 321 V335 M155.5 325 V331"/>
+          </g>
+
+          <!-- neck -->
+          <path class="skin" d="M133 192 L133 244 Q150 262 167 244 L167 192Z"/>
+          <path d="M133 202 Q150 224 167 202 V218 Q150 238 133 218Z" fill="var(--ink)" opacity=".14"/>
+
           <!-- head -->
-          <ellipse class="pw" cx="120" cy="136" rx="84" ry="74" stroke="var(--fg)" stroke-width="4"/>
-          <!-- eye patches -->
-          <ellipse class="pb" cx="86" cy="130" rx="19" ry="26" transform="rotate(24 86 130)"/>
-          <ellipse class="pb" cx="154" cy="130" rx="19" ry="26" transform="rotate(-24 154 130)"/>
-          <!-- eyes -->
-          <g class="look" id="look">
-            <g class="eyes-anim">
-              <g class="eye"><ellipse class="pw" cx="88" cy="128" rx="8.5" ry="10.5"/><circle class="pb" cx="88" cy="129" r="5.2"/><circle class="pw" cx="86" cy="126.5" r="1.9"/></g>
-              <g class="eye"><ellipse class="pw" cx="152" cy="128" rx="8.5" ry="10.5"/><circle class="pb" cx="152" cy="129" r="5.2"/><circle class="pw" cx="150" cy="126.5" r="1.9"/></g>
-            </g>
-          </g>
-          <g class="brows"><path class="inkS" stroke-width="4" d="M66 96 L96 104"/><path class="inkS" stroke-width="4" d="M174 96 L144 104"/></g>
-          <ellipse cx="62" cy="168" rx="11" ry="7" fill="var(--mute)" opacity=".35"/>
-          <ellipse cx="178" cy="168" rx="11" ry="7" fill="var(--mute)" opacity=".35"/>
-          <path class="pb" d="M108 146 Q120 138 132 146 Q128 158 120 158 Q112 158 108 146Z"/>
-          <g class="mclosed"><path class="inkS" stroke-width="3.6" d="M120 158 V163 M120 163 Q111 172 103 165 M120 163 Q129 172 137 165"/></g>
-          <g class="mopen"><ellipse class="pb" cx="120" cy="173" rx="13" ry="12"/><ellipse cx="120" cy="180" rx="7" ry="4.5" fill="var(--mute)"/></g>
-          <!-- paws -->
-          <ellipse class="pb" cx="88" cy="205" rx="19" ry="12.5" stroke="var(--fg)" stroke-width="4"/>
-          <ellipse class="pb" cx="152" cy="205" rx="19" ry="12.5" stroke="var(--fg)" stroke-width="4"/>
-          <path class="toe" stroke-width="2.4" d="M82 205 V209 M88 206 V211 M94 205 V209 M146 205 V209 M152 206 V211 M158 205 V209"/>
+          <g class="headFollow" id="headFollow"><g class="headTilt"><g class="headSway">
+            <path class="skin" d="M96 122 C96 78 120 58 150 58 C180 58 204 78 204 122 C204 170 182 206 150 210 C118 206 96 170 96 122Z"/>
+            <ellipse class="cheek" cx="106" cy="162" rx="12" ry="7" fill="#8f8c87" opacity=".22"/>
+            <ellipse class="cheek" cx="194" cy="162" rx="12" ry="7" fill="#8f8c87" opacity=".22"/>
+
+            <!-- brows -->
+            <path class="ik brow" id="bL" stroke-width="3.4" d="M108 113 Q126 104 144 111"/>
+            <path class="ik brow" id="bR" stroke-width="3.4" d="M156 111 Q174 104 192 113"/>
+
+            <!-- eyes -->
+            <g class="look" id="look"><g class="eyes-anim">
+              <g class="eye"><ellipse class="pl" cx="127" cy="134" rx="12" ry="7"/><ellipse class="pk" cx="127" cy="135" rx="7.8" ry="7.6"/><circle class="pl" cx="124.2" cy="132.2" r="2.7"/><circle class="pl" cx="130.5" cy="138.5" r="1.3"/><path class="ik" stroke-width="4" d="M113 135 Q127 123 141 135"/><path class="ik" stroke-width="3.2" d="M113 135 L107 130"/><path class="soft" stroke-width="1.5" d="M118 143 Q127 147 136 143"/></g>
+              <g class="eye"><ellipse class="pl" cx="173" cy="134" rx="12" ry="7"/><ellipse class="pk" cx="173" cy="135" rx="7.8" ry="7.6"/><circle class="pl" cx="170.2" cy="132.2" r="2.7"/><circle class="pl" cx="176.5" cy="138.5" r="1.3"/><path class="ik" stroke-width="4" d="M159 135 Q173 123 187 135"/><path class="ik" stroke-width="3.2" d="M187 135 L193 130"/><path class="soft" stroke-width="1.5" d="M164 143 Q173 147 182 143"/></g>
+            </g></g>
+
+            <path class="soft" stroke-width="2.2" d="M150 146 Q146 158 152 160"/>
+            <circle cx="171" cy="167" r="1.3" class="pk"/>
+
+            <!-- mouth -->
+            <path class="mclosed pk" d="M136 177 Q143 171 150 174 Q157 171 164 177 Q150 190 136 177Z"/>
+            <path class="mfrown ik" stroke-width="3.6" d="M138 185 Q150 174 162 185"/>
+            <g class="mopen"><path class="pk" d="M138 176 Q150 169 162 176 Q158 198 150 198 Q142 198 138 176Z"/><rect class="pl" x="143" y="176" width="14" height="3.2" rx="1.6"/></g>
+
+            <!-- front hair -->
+            <g class="lockL"><path class="hF" d="M100 108 C86 152 84 210 70 276 C90 286 110 274 116 254 C108 216 108 164 114 126Z"/><path class="strand" d="M94 140 C90 180 86 220 80 258"/></g>
+            <g class="lockR"><path class="hF" d="M200 108 C214 152 216 210 230 276 C210 286 190 274 184 254 C192 216 192 164 186 126Z"/><path class="strand" d="M206 140 C210 180 214 220 220 258"/></g>
+            <path class="hF" d="M98 124 C88 70 122 44 154 46 C190 48 214 82 202 126 C194 100 178 86 156 84 C138 92 118 108 98 124Z"/>
+            <path class="strand" d="M132 62 C120 70 112 82 108 98"/><path class="strand" d="M168 58 C184 64 194 78 196 96"/>
+
+            <!-- headset -->
+            <path d="M90 126 C84 -2 216 -2 210 126" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M90 126 C84 -2 216 -2 210 126" fill="none" stroke="var(--paper)" stroke-width="4.6" stroke-linecap="round"/>
+            <rect x="79" y="114" width="19" height="46" rx="9.5" class="pl" stroke="var(--ink)" stroke-width="3"/>
+            <rect x="202" y="114" width="19" height="46" rx="9.5" class="pl" stroke="var(--ink)" stroke-width="3"/>
+            <rect x="84" y="126" width="9" height="22" rx="4.5" class="pk"/><rect x="207" y="126" width="9" height="22" rx="4.5" class="pk"/>
+            <path class="ik" stroke-width="4" d="M88 160 C90 190 106 202 126 194"/>
+            <ellipse class="pk" cx="130" cy="194" rx="9" ry="5.5" stroke="var(--paper)" stroke-width="1.6"/>
+            <circle class="led pl" cx="126.5" cy="194" r="1.9"/>
+          </g></g></g>
         </svg>
       </section>
 
       <div class="name">
-        <h1 id="nm">Pando</h1>
+        <span class="kicker">AI voice agent</span>
+        <h1 id="nm">Aria</h1>
         <p class="chip"><span id="status">Ready when you are</span><span class="dots"><i></i><i></i><i></i></span></p>
       </div>
 
@@ -214,7 +265,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);
       <footer>
         <button class="talk" id="talk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          <span id="talkTxt">Talk to Pando</span>
+          <span id="talkTxt">Talk to Aria</span>
         </button>
         <p class="fine">AI voice agent · calls may be recorded</p>
       </footer>
@@ -225,7 +276,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2dvh,54px);
 <script>
 /* ============ CONFIG — the only part you edit ============ */
 const CONFIG = {
-  NAME: "Pando",
+  NAME: "Aria",
   /* Paste the widget URL from Dograh: Agent → Settings → Add to Website → Configure Widget
      (Type: Voice, Mode: Headless) → copy the value of  js.src  from the generated snippet.
      Leave it empty to run the built-in demo (what you record for the reel). */
@@ -238,25 +289,30 @@ const app = $('#app'), status = $('#status'), talk = $('#talk'), talkTxt = $('#t
 const capWho = $('#capWho'), capTxt = $('#capTxt'), slot = $('#slot'), liveTxt = $('#liveTxt');
 const demoForced = new URLSearchParams(location.search).has('demo');
 const realMode = !!CONFIG.WIDGET_SRC && !demoForced;
-document.title = CONFIG.NAME + ' – talk to the voice agent';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.title = CONFIG.NAME + ' – AI voice agent you can talk to';
 $('#nm').textContent = CONFIG.NAME;
 talkTxt.textContent = 'Talk to ' + CONFIG.NAME;
 
 const LABEL = {idle:'Ready when you are', connecting:'Connecting', connected:'Listening…', failed:'Couldn’t connect. Tap to retry'};
-let timer = null, t0 = 0, anim = null, timeouts = [];
+let timer = null, t0 = 0, timeouts = [];
 
 function setState(s, label){
   app.dataset.state = s;
   status.textContent = label || LABEL[s];
   talkTxt.textContent = s === 'connected' ? 'End call' : s === 'connecting' ? 'Connecting…' : 'Talk to ' + CONFIG.NAME;
   if (s === 'connected') startTimer(); else stopTimer();
-  if (s !== 'connected') { app.dataset.speaker = ''; clearInterval(anim); }
+  if (s !== 'connected') app.dataset.speaker = '';
   if (s === 'idle' || s === 'failed') slot.dataset.show = '';
 }
 function caption(who, text){
   capWho.textContent = who;
-  capTxt.textContent = text;
-  capTxt.classList.remove('swap'); void capTxt.offsetWidth; capTxt.classList.add('swap');
+  capTxt.textContent = '';
+  text.split(' ').forEach((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'w'; s.textContent = w; s.style.animationDelay = (i * 55) + 'ms';
+    capTxt.append(s, ' ');
+  });
 }
 function startTimer(){
   t0 = Date.now(); stopTimer();
@@ -264,28 +320,59 @@ function startTimer(){
   tick(); timer = setInterval(tick, 500);
 }
 function stopTimer(){ clearInterval(timer); liveTxt.textContent = 'Online'; }
-
-/* mouth + speaker movement (decorative: the widget does not expose audio levels) */
-function setSpeaker(who){
-  app.dataset.speaker = who;
-  clearInterval(anim);
-  if (who === 'dogo') anim = setInterval(() => app.style.setProperty('--m', (.25 + Math.random()*.75).toFixed(2)), 120);
-}
+function setSpeaker(who){ app.dataset.speaker = who; }
 function randomChatter(){
-  let who = 'dogo'; setSpeaker(who);
-  const flip = () => { if (app.dataset.state !== 'connected') return; who = who === 'dogo' ? 'you' : 'dogo'; setSpeaker(who); timeouts.push(setTimeout(flip, 1800 + Math.random()*2400)); };
+  let who = 'aria'; setSpeaker(who);
+  const flip = () => { if (app.dataset.state !== 'connected') return; who = who === 'aria' ? 'you' : 'aria'; setSpeaker(who); timeouts.push(setTimeout(flip, 1800 + Math.random()*2400)); };
   timeouts.push(setTimeout(flip, 2500));
 }
+
+/* ---- live audio ring + mouth (decorative: the widget does not expose audio levels) ---- */
+const SVGNS = 'http://www.w3.org/2000/svg', N = 72, CX = 150, CY = 130, R0 = 132;
+const bars = [], ring = $('#ring');
+for (let i = 0; i < N; i++) {
+  const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('transform', `rotate(${(i/N)*360} ${CX} ${CY})`);
+  const r = document.createElementNS(SVGNS, 'rect'); r.setAttribute('width', 3); r.setAttribute('x', CX - 1.5); r.setAttribute('rx', 1.5);
+  g.append(r); ring.append(g); bars.push({r, v: 3, ph: Math.random()*6.28});
+}
+let lvl = 0;
+function frame(ms){
+  const t = ms / 1000, st = app.dataset.state, sp = app.dataset.speaker;
+  const env = .5 + .5*Math.sin(t*9.3 + Math.sin(t*2.3)*2.4), env2 = .55 + .45*Math.sin(t*3.1 + 1.2);
+  const target = st === 'connected' ? (sp === 'aria' ? .2 + .8*env*env2 : sp === 'you' ? .15 + .55*env2 : .1) : 0;
+  lvl += (target - lvl) * .3;
+  if (sp === 'aria' && st === 'connected') app.style.setProperty('--m', (.18 + .82*lvl).toFixed(3));
+  for (let i = 0; i < N; i++) {
+    const b = bars[i], a = i / N * 6.2832, sym = Math.min(i, N - i);   // mirrored so it reads like a spectrum
+    let goal;
+    if (reduced) goal = 4;
+    else if (st === 'connected') goal = 4 + (sp === 'you' ? 20 : 30) * lvl * (.35 + .65*Math.abs(Math.sin(sym*.55 + t*(sp === 'you' ? 4 : 7) + b.ph*.2)));
+    else if (st === 'connecting') goal = 4 + 20 * Math.pow(Math.max(0, Math.cos(a - t*3.2)), 6);
+    else if (st === 'failed') goal = 3;
+    else goal = 4 + 3.5 * (.5 + .5*Math.sin(t*.9 + i*.28 + b.ph*.3));
+    b.v += (goal - b.v) * .22;
+    b.r.setAttribute('y', CY - R0 - b.v); b.r.setAttribute('height', b.v);
+  }
+  ring.setAttribute('opacity', st === 'idle' ? .45 : .9);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* natural blinking at random intervals */
+const arEl = $('#aria');
+(function blinkLoop(){
+  setTimeout(() => { arEl.classList.add('blink'); setTimeout(() => { arEl.classList.remove('blink'); if (Math.random() < .2) setTimeout(() => { arEl.classList.add('blink'); setTimeout(() => arEl.classList.remove('blink'), 110); }, 180); }, 120); blinkLoop(); }, 2200 + Math.random()*3400);
+})();
 
 /* ---- demo (no mic, no network: made for screen recording) ---- */
 const DEMO = [
   [  700, () => setState('connecting')],
-  [ 2000, () => { setState('connected'); setSpeaker('dogo'); caption('Pando', 'Hi! I’m Pando. How can I help?'); }],
+  [ 2000, () => { setState('connected'); setSpeaker('aria'); caption('Aria', 'Hi! I’m Aria. How can I help?'); }],
   [ 4200, () => { setSpeaker('you');  caption('You', 'Book me a call for tomorrow at 3.'); }],
-  [ 6900, () => { setSpeaker('dogo'); caption('Pando', 'Sure! What’s your name and email?'); }],
+  [ 6900, () => { setSpeaker('aria'); caption('Aria', 'Sure! What’s your name and email?'); }],
   [ 9500, () => { setSpeaker('you');  caption('You', 'Aarav. aarav at example dot com.'); }],
-  [12000, () => { setSpeaker('dogo'); caption('Pando', 'Perfect. Booking that for you now…'); }],
-  [14500, () => { setSpeaker('dogo'); caption('Pando', 'Done! You’re booked for tomorrow at 3 PM.'); slot.dataset.show = 'booked'; }],
+  [12000, () => { setSpeaker('aria'); caption('Aria', 'Perfect. Booking that for you now…'); }],
+  [14500, () => { setSpeaker('aria'); caption('Aria', 'Done! You’re booked for tomorrow at 3 PM.'); slot.dataset.show = 'booked'; }],
   [18500, () => { setState('idle'); caption('', 'Tap the button, allow your mic, and say hi.'); }]
 ];
 function stopDemo(){ timeouts.forEach(clearTimeout); timeouts = []; }
@@ -328,22 +415,27 @@ talk.addEventListener('click', () => {
 
 /* theme toggle (black ⇄ white) */
 $('#themeBtn').addEventListener('click', () => {
-  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  const d = document.body.dataset.theme === 'dark';
+  document.body.dataset.theme = d ? 'light' : 'dark';
+  document.querySelector('meta[name=theme-color]').content = d ? '#f5f3ef' : '#0a0a0a';
 });
 
-/* eyes follow the finger / cursor */
-const look = $('#look'), mascot = $('#mascot');
+/* head and eyes follow the finger / cursor */
+const look = $('#look'), follow = $('#headFollow');
 let raf = 0;
 addEventListener('pointermove', e => {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
-    const r = mascot.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width/2)) / innerWidth, dy = (e.clientY - (r.top + r.height/2)) / innerHeight;
+    const r = arEl.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width/2)) / innerWidth, dy = (e.clientY - (r.top + r.height*.4)) / innerHeight;
     const c = (v, m) => Math.max(-m, Math.min(m, v));
-    look.style.transform = `translate(${c(dx*22, 6)}px, ${c(dy*20, 5)}px)`;
+    look.style.transform = `translate(${c(dx*26, 5)}px, ${c(dy*22, 3.5)}px)`;
+    follow.style.transform = `rotate(${c(dx*9, 3.2)}deg) translate(${c(dx*10, 3)}px, 0)`;
   });
 });
-mascot.addEventListener('click', () => { mascot.animate([{transform:'scale(1)'},{transform:'scale(1.08,.92)'},{transform:'scale(.96,1.05)'},{transform:'scale(1)'}], {duration:420, easing:'ease-out'}); });
+arEl.addEventListener('click', () => {
+  arEl.animate([{transform:'scale(1)'},{transform:'scale(1.035)'},{transform:'scale(.99)'},{transform:'scale(1)'}], {duration:480, easing:'ease-out'});
+});
 
 /* Instagram / Facebook in-app browsers often block the microphone */
 if (/Instagram|FBAN|FBAV/i.test(navigator.userAgent)) $('#igBanner').hidden = false;
